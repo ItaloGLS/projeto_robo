@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROBOVARRE 2.0 - Intelligence & Academic Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap');
+        body { font-family: 'Outfit', sans-serif; }
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .loader {
+            border-top-color: #10b981;
+            animation: spinner 1s linear infinite;
+        }
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] min-h-screen flex flex-col">
+    <!-- Navbar -->
+    <nav class="glass sticky top-0 z-40 w-full border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-green-600 rounded-lg">
+                        <i class="fas fa-microchip text-white text-xl"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight text-gray-900">ROBOVARRE <span class="text-green-600">2.0</span></span>
+                </div>
+                <div class="hidden md:flex items-center space-x-4">
+                    <span class="px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-bold border border-green-100 uppercase tracking-widest">IA Active Search</span>
+                    <span class="text-gray-400 text-sm">v2.4.0 Professional Edition</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header / Hero -->
+    <div class="gradient-bg py-20 px-4">
+        <div class="max-w-4xl mx-auto text-center">
+            <h1 class="text-4xl font-extrabold text-white sm:text-6xl tracking-tight">
+                Inteligência Científica em <span class="text-green-300">Tempo Real</span>
+            </h1>
+            <p class="mt-6 text-xl text-green-50/80 max-w-2xl mx-auto font-light">
+                O ROBOVARRE 2.0 utiliza busca ativa via IA para monitorar a SBC, CSBC, IEEE e os principais portais acadêmicos do mundo.
+            </p>
+            
+            <form action="/search" method="POST" class="mt-10 space-y-6" id="searchForm">
+                <div class="flex flex-col sm:flex-row justify-center items-center gap-0 shadow-2xl rounded-2xl overflow-hidden">
+                    <div class="relative flex-grow w-full">
+                        <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-gray-400"></i>
+                        </div>
+                        <input type="text" name="query" value="{{ query }}" placeholder="Qual tema ou evento deseja buscar? (Ex: SBC, Inteligência Artificial, CSBC...)" 
+                            class="block w-full pl-12 pr-6 py-5 border-0 bg-white placeholder-gray-400 focus:ring-0 text-gray-900 text-lg">
+                    </div>
+                    <button type="submit" class="w-full sm:w-auto px-10 py-5 bg-green-500 text-white font-bold hover:bg-green-400 transition-colors duration-200 flex items-center justify-center gap-2 text-lg">
+                        <i class="fas fa-bolt"></i> VARRER AGORA
+                    </button>
+                </div>
+                <div class="flex flex-wrap justify-center items-center gap-6 text-white/90">
+                    <label class="inline-flex items-center cursor-pointer group">
+                        <div class="relative">
+                            <input type="checkbox" name="only_open" value="True" class="sr-only" {% if only_open or only_open is none %}checked{% endif %}>
+                            <div class="block bg-green-900/50 w-10 h-6 rounded-full border border-white/20 transition-colors group-hover:bg-green-800"></div>
+                            <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform"></div>
+                        </div>
+                        <span class="ml-3 font-medium">Apenas Submissões Abertas</span>
+                    </label>
+                    <div class="h-4 w-[1px] bg-white/20 hidden sm:block"></div>
+                    <div class="flex items-center gap-2 text-sm">
+                        <i class="fas fa-check-circle text-green-300"></i> Busca Ativa Web
+                        <i class="fas fa-check-circle text-green-300"></i> Análise SBC/CSBC
+                        <i class="fas fa-check-circle text-green-300"></i> IA Intelligence
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <main class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8 flex-grow">
+        {% if results is not none %}
+            <div class="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 flex items-center gap-3">
+                        {% if count > 0 %}
+                            <span class="bg-green-100 text-green-700 px-3 py-1 rounded-xl text-2xl">{{ count }}</span> Eventos Encontrados
+                        {% else %}
+                            Nenhum evento encontrado
+                        {% endif %}
+                    </h2>
+                    <p class="text-gray-500 mt-2">Monitorando portais acadêmicos e busca ativa para: <span class="font-semibold text-gray-900">"{{ query if query else 'Geral' }}"</span></p>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-bold text-gray-400 uppercase tracking-widest">
+                    <i class="fas fa-history"></i> Última varredura: Hoje
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                {% for edital in results %}
+                <div class="bg-white rounded-3xl border border-gray-100 card-hover transition-all duration-300 flex flex-col overflow-hidden relative group">
+                    <!-- Status Badge -->
+                    <div class="absolute top-4 right-4 z-10">
+                        <span class="px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-tighter shadow-sm
+                            {% if edital.status_detalhado == 'Prorrogado' %} bg-amber-500 text-white
+                            {% elif edital.esta_aberto %} bg-green-500 text-white
+                            {% else %} bg-gray-400 text-white {% endif %}">
+                            {{ edital.status_detalhado if edital.status_detalhado else 'Status N/A' }}
+                        </span>
+                    </div>
+
+                    <div class="p-8 flex-grow">
+                        <!-- Source & Relevance -->
+                        <div class="flex items-center gap-3 mb-6">
+                            <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-[10px] font-bold uppercase tracking-widest">
+                                <i class="fas fa-link mr-1 opacity-50"></i> {{ edital.source }}
+                            </span>
+                            {% if edital.relevancia %}
+                            <span class="px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest
+                                {% if edital.relevancia == 'Alta' %} bg-purple-100 text-purple-700
+                                {% elif edital.relevancia == 'Média' %} bg-blue-100 text-blue-700
+                                {% else %} bg-gray-100 text-gray-700 {% endif %}">
+                                Relevância {{ edital.relevancia }}
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-green-600 transition-colors">
+                            {{ edital.title }}
+                        </h3>
+
+                        <!-- Meta Info Grid -->
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="flex items-center text-sm text-gray-500">
+                                <div class="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center mr-3">
+                                    <i class="fas fa-calendar-check text-green-500"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] uppercase font-bold text-gray-400 leading-none mb-1">Submissão</p>
+                                    <p class="font-bold text-gray-700">{{ edital.prazo if edital.prazo and edital.prazo != 'Ver site' else 'A confirmar' }}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <div class="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center mr-3">
+                                    <i class="fas fa-map-marker-alt text-red-400"></i>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] uppercase font-bold text-gray-400 leading-none mb-1">Local</p>
+                                    <p class="font-bold text-gray-700">{{ edital.local if edital.local else 'Ver edital' }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-sm text-gray-500 leading-relaxed mb-6 italic">
+                            "{{ edital.resumo if edital.resumo else edital.description[:150] + '...' }}"
+                        </p>
+                        
+                        <div class="space-y-3">
+                            {% if edital.categoria %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Categoria</span>
+                                <span class="text-xs font-bold text-gray-700">{{ edital.categoria }}</span>
+                            </div>
+                            {% endif %}
+                            
+                            {% if edital.publico %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                <span class="text-xs font-bold text-gray-400 uppercase tracking-widest">Público</span>
+                                <span class="text-xs font-bold text-gray-700">{{ edital.publico }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- CTA Footer -->
+                    <div class="p-6 pt-0">
+                        <a href="{{ edital.link_atualizado if edital.link_atualizado else edital.link }}" target="_blank" 
+                           class="w-full py-4 bg-gray-900 text-white rounded-2xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-green-600 transition-all duration-300 shadow-lg shadow-gray-200">
+                            Acompanhar Evento <i class="fas fa-arrow-right text-xs"></i>
+                        </a>
+                        {% if edital.foi_pesquisado_web or edital.source == 'Web Search' %}
+                        <div class="mt-4 flex items-center justify-center gap-2 text-[10px] font-black text-gray-300 uppercase tracking-[0.2em]">
+                            <i class="fab fa-google text-xs"></i> IA Verified Intelligence
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <!-- Initial Empty State -->
+            <div class="text-center py-24 bg-white rounded-[3rem] border-2 border-dashed border-gray-100 shadow-sm">
+                <div class="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center mx-auto mb-8">
+                    <i class="fas fa-radar text-4xl text-green-400 animate-pulse"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-900">Radar de Submissões Ativo</h3>
+                <p class="text-gray-400 mt-3 max-w-sm mx-auto">O motor de busca está aguardando seus parâmetros para iniciar a varredura profunda.</p>
+                <div class="mt-8 flex justify-center gap-3">
+                    <span class="px-4 py-2 bg-gray-50 text-gray-400 rounded-full text-xs font-bold">#SBC</span>
+                    <span class="px-4 py-2 bg-gray-50 text-gray-400 rounded-full text-xs font-bold">#CSBC</span>
+                    <span class="px-4 py-2 bg-gray-50 text-gray-400 rounded-full text-xs font-bold">#IEEE</span>
+                </div>
+            </div>
+        {% endif %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-100 py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex items-center space-x-3 grayscale opacity-50">
+                <i class="fas fa-robot text-2xl"></i>
+                <span class="font-bold text-xl tracking-tight">ROBOVARRE</span>
+            </div>
+            <div class="text-center text-gray-400 text-xs font-medium max-w-md">
+                &copy; 2026 Inteligência Científica Aplicada. Sistema restrito para pesquisadores e docentes. Monitoramento automático de editais via processamento de linguagem natural.
+            </div>
+            <div class="flex gap-6 text-gray-300">
+                <i class="fab fa-python text-xl"></i>
+                <i class="fab fa-google text-xl"></i>
+                <i class="fas fa-shield-alt text-xl"></i>
+            </div>
+        </div>
+    </footer>
+
+    <style>
+        input[type="checkbox"]:checked ~ .dot {
+            transform: translateX(100%);
+        }
+        input[type="checkbox"]:checked ~ .block {
+            background-color: #10b981;
+        }
+    </style>
+
+    <!-- Loading State -->
+    <div id="loading" class="hidden fixed inset-0 bg-gray-900/80 backdrop-blur-md flex items-center justify-center z-50 p-6">
+        <div class="bg-white p-12 rounded-[3rem] shadow-2xl text-center max-w-md w-full relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gray-100">
+                <div class="h-full bg-green-500 animate-[loading_2s_ease-in-out_infinite]" style="width: 30%"></div>
+            </div>
+            <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-100 h-20 w-20 mb-8 mx-auto"></div>
+            <h2 class="text-3xl font-black text-gray-900 tracking-tight">Varendo a Internet</h2>
+            <p class="text-gray-500 mt-4 leading-relaxed">
+                Nossa IA está consultando os portais da <span class="text-green-600 font-bold">SBC</span>, <span class="text-green-600 font-bold">IEEE</span> e realizando busca ativa no Google para encontrar as melhores oportunidades.
+            </p>
+            <div class="mt-8 pt-8 border-t border-gray-50 flex items-center justify-center gap-4 text-xs font-bold text-gray-300 uppercase tracking-widest">
+                <i class="fas fa-search"></i> Scrapping
+                <i class="fas fa-chevron-right"></i>
+                <i class="fas fa-brain"></i> AI Analysis
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes loading {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(400%); }
+        }
+    </style>
+
+    <script>
+        const form = document.getElementById('searchForm');
+        const loading = document.getElementById('loading');
+
+        form.addEventListener('submit', () => {
+            loading.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>

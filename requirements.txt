@@ -1,0 +1,9 @@
+requests
+beautifulsoup4
+google-genai>=1.0.0
+python-dotenv
+pandas
+fastapi
+uvicorn
+jinja2
+python-multipart
